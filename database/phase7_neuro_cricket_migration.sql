@@ -1,0 +1,47 @@
+USE mindmotion_db;
+
+ALTER TABLE cricket_profiles
+  ADD COLUMN IF NOT EXISTS batting_handedness VARCHAR(30) NULL AFTER batting_style,
+  ADD COLUMN IF NOT EXISTS bowling_arm VARCHAR(30) NULL AFTER bowling_style,
+  ADD COLUMN IF NOT EXISTS experience_level VARCHAR(40) NULL AFTER bowling_arm,
+  ADD COLUMN IF NOT EXISTS experience_years TINYINT UNSIGNED NULL AFTER experience_level,
+  ADD COLUMN IF NOT EXISTS preferred_format VARCHAR(30) NULL AFTER experience_years,
+  ADD COLUMN IF NOT EXISTS training_goal VARCHAR(255) NULL AFTER preferred_format,
+  ADD COLUMN IF NOT EXISTS daily_target_minutes SMALLINT UNSIGNED NULL AFTER training_goal,
+  ADD COLUMN IF NOT EXISTS focus_areas TEXT NULL AFTER daily_target_minutes,
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+CREATE TABLE IF NOT EXISTS cricket_training_sessions (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  session_date DATE NOT NULL,
+  cricket_format VARCHAR(20) NOT NULL DEFAULT 'Practice',
+  session_focus VARCHAR(40) NOT NULL DEFAULT 'All-round',
+  duration_minutes SMALLINT UNSIGNED NOT NULL,
+  difficulty_level VARCHAR(20) NOT NULL DEFAULT 'Progressive',
+  batting_balls_faced SMALLINT UNSIGNED NULL,
+  batting_runs_scored SMALLINT UNSIGNED NULL,
+  batting_dot_balls SMALLINT UNSIGNED NULL,
+  batting_mistimed_shots SMALLINT UNSIGNED NULL,
+  bowling_balls_bowled SMALLINT UNSIGNED NULL,
+  bowling_target_hits SMALLINT UNSIGNED NULL,
+  bowling_extras SMALLINT UNSIGNED NULL,
+  reaction_score TINYINT UNSIGNED NULL,
+  focus_rating TINYINT UNSIGNED NULL,
+  imagery_minutes SMALLINT UNSIGNED NULL,
+  bilateral_drill_completed BOOLEAN NOT NULL DEFAULT FALSE,
+  variable_practice_used BOOLEAN NOT NULL DEFAULT FALSE,
+  exercises_completed TEXT NULL,
+  perceived_effort TINYINT UNSIGNED NULL,
+  confidence_after TINYINT UNSIGNED NULL,
+  self_reflection TEXT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  INDEX idx_cricket_training_user_date (user_id, session_date),
+  CONSTRAINT fk_cricket_training_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT chk_ct_duration CHECK (duration_minutes BETWEEN 5 AND 360),
+  CONSTRAINT chk_ct_reaction CHECK (reaction_score IS NULL OR reaction_score BETWEEN 1 AND 10),
+  CONSTRAINT chk_ct_focus CHECK (focus_rating IS NULL OR focus_rating BETWEEN 1 AND 10),
+  CONSTRAINT chk_ct_effort CHECK (perceived_effort IS NULL OR perceived_effort BETWEEN 1 AND 10),
+  CONSTRAINT chk_ct_confidence CHECK (confidence_after IS NULL OR confidence_after BETWEEN 1 AND 10)
+) ENGINE=InnoDB;
